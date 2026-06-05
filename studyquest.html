@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyQuest ✦</title>
+<style>
+  :root {
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-mid: #AFA9EC;
+    --purple-dark: #534AB7;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --bg: #F7F5FF;
+    --card: #FFFFFF;
+    --border: rgba(127,119,221,0.18);
+    --text: #2C2B3A;
+    --muted: #7A7898;
+    --success: #1D9E75;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #EEEDfe 0%, #E1F5EE 100%);
+    padding: 20px;
+  }
+  .auth-box {
+    background: var(--card); border-radius: 20px; padding: 36px 32px;
+    width: 100%; max-width: 400px; border: 1px solid var(--border);
+    box-shadow: 0 4px 40px rgba(127,119,221,0.12);
+  }
+  .auth-logo { text-align: center; margin-bottom: 28px; }
+  .auth-logo .logo-title { font-size: 28px; font-weight: 700; color: var(--purple-dark); letter-spacing: -0.5px; }
+  .auth-logo .logo-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .auth-tabs { display: flex; background: var(--purple-light); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .auth-tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--muted); transition: all .2s; }
+  .auth-tab.active { background: var(--card); color: var(--purple-dark); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .form-group input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #FAFAFA; color: var(--text); outline: none; transition: border .2s; }
+  .form-group input:focus { border-color: var(--purple); background: #fff; }
+  .invite-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .btn-primary { width: 100%; padding: 13px; background: var(--purple); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .btn-primary:hover { opacity: .88; }
+  .auth-error { background: #FEE; color: #B00; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; display: none; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  .topbar {
+    background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; height: 58px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-logo { font-size: 18px; font-weight: 700; color: var(--purple-dark); display: flex; align-items: center; gap: 8px; }
+  .topbar-logo span { font-size: 20px; }
+  .topbar-user { display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--purple-light); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: var(--purple-dark); }
+  .user-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .btn-logout { padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .btn-logout:hover { background: var(--purple-light); }
+  .page { padding: 28px 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  /* ── TIMER ── */
+  .timer-section { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 28px; margin-bottom: 20px; text-align: center; }
+  .timer-heading { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 20px; }
+  .ring-wrap { position: relative; width: 170px; height: 170px; margin: 0 auto 20px; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg-c { fill: none; stroke: var(--purple-light); stroke-width: 10; }
+  .ring-fg-c { fill: none; stroke: var(--purple); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 408; stroke-dashoffset: 408; transition: stroke-dashoffset 1s linear; }
+  .ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-time { font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .ring-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .timer-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-start { padding: 12px 32px; background: var(--purple); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .btn-start:hover { opacity: .88; }
+  .btn-stop { padding: 12px 24px; background: var(--coral-light); color: var(--coral); border: 1.5px solid var(--coral); border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-pause-timer { padding: 12px 24px; background: var(--amber-light); color: var(--amber); border: 1.5px solid var(--amber); border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .session-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 20px; }
+  .session-stat { background: var(--purple-light); border-radius: 12px; padding: 14px; }
+  .session-stat .val { font-size: 22px; font-weight: 700; color: var(--purple-dark); }
+  .session-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── LEADERBOARD ── */
+  .lb-section { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+  .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .lb-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .reset-badge { font-size: 12px; color: var(--muted); background: var(--purple-light); padding: 4px 12px; border-radius: 99px; }
+  .lb-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(127,119,221,.08); }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { width: 24px; text-align: center; font-size: 14px; font-weight: 700; }
+  .rank-gold { color: #BA7517; font-size: 16px; }
+  .rank-silver { color: #888; }
+  .rank-bronze { color: #993C1D; }
+  .lb-av { width: 36px; height: 36px; border-radius: 50%; background: var(--purple-light); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: var(--purple-dark); flex-shrink: 0; }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .you-tag { font-size: 10px; background: var(--purple); color: #fff; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+  .lb-bar-wrap { width: 100px; height: 5px; background: var(--purple-light); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+  .lb-bar { height: 100%; background: var(--purple); border-radius: 99px; }
+  .lb-hrs { font-size: 13px; font-weight: 600; color: var(--text); width: 52px; text-align: right; flex-shrink: 0; }
+  .lb-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0; }
+
+  /* ── TOAST ── */
+  #toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--purple-dark); color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 500; transition: transform .3s; z-index: 100; pointer-events: none; white-space: nowrap; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── WEEKLY PROGRESS ── */
+  .week-section { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+  .week-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+  .day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day-cell { text-align: center; }
+  .day-name { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .day-bar-wrap { height: 60px; background: var(--purple-light); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+  .day-bar { width: 100%; background: var(--purple); border-radius: 6px; transition: height .4s; }
+  .day-hrs { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .companion-strip { background: var(--purple-light); border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+  .companion-emoji { font-size: 36px; }
+  .companion-msg { font-size: 14px; color: var(--purple-dark); line-height: 1.5; }
+
+  @media (max-width: 560px) {
+    .page { padding: 16px 14px; }
+    .topbar { padding: 0 14px; }
+    .lb-bar-wrap { display: none; }
+    .session-row { grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .day-grid { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-title">✦ StudyQuest</div>
+      <div class="logo-sub">compete with your friends · study more · level up</div>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Log in</div>
+      <div class="auth-tab" onclick="switchTab('signup')">Sign up</div>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Log in →</button>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="tab-signup" style="display:none;">
+      <div class="form-group">
+        <label>Invite code</label>
+        <input type="text" id="signup-invite" placeholder="ask your friend for the code"/>
+        <div class="invite-hint">Your friend group's secret code to keep it private.</div>
+      </div>
+      <div class="form-group">
+        <label>Choose a username</label>
+        <input type="text" id="signup-user" placeholder="e.g. MoonFox_99" maxlength="20" autocomplete="username"/>
+        <div class="invite-hint">Shown on the leaderboard. Not your real name!</div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-pass" placeholder="at least 6 characters" autocomplete="new-password"/>
+      </div>
+      <div class="form-group">
+        <label>Real name <span style="color:var(--muted);font-weight:400;">(optional, private)</span></label>
+        <input type="text" id="signup-realname" placeholder="only you can see this"/>
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Create account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo"><span>✦</span> StudyQuest</div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="topbar-av"></div>
+      <div class="user-name" id="topbar-name"></div>
+      <button class="btn-logout" onclick="doLogout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <!-- COMPANION -->
+    <div class="companion-strip" id="companion-strip">
+      <div class="companion-emoji" id="companion-emoji">🦊</div>
+      <div class="companion-msg" id="companion-msg">Welcome back! Start your timer and climb the leaderboard!</div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-section">
+      <div class="timer-heading">📚 study timer</div>
+      <div class="ring-wrap">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle class="ring-bg-c" cx="85" cy="85" r="65"/>
+          <circle class="ring-fg-c" id="ring-fg" cx="85" cy="85" r="65"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-time" id="timer-display">00:00:00</div>
+          <div class="ring-label" id="timer-status">ready</div>
+        </div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn-start" id="btn-start" onclick="startTimer()">▶ Start</button>
+        <button class="btn-pause-timer" id="btn-pause" onclick="pauseTimer()" style="display:none;">⏸ Pause</button>
+        <button class="btn-stop" id="btn-stop" onclick="stopTimer()" style="display:none;">⏹ Stop & Save</button>
+      </div>
+      <div class="session-row">
+        <div class="session-stat"><div class="val" id="stat-today">0h 0m</div><div class="lbl">Today</div></div>
+        <div class="session-stat"><div class="val" id="stat-week">0h 0m</div><div class="lbl">This week</div></div>
+        <div class="session-stat"><div class="val" id="stat-rank">#–</div><div class="lbl">Your rank</div></div>
+      </div>
+    </div>
+
+    <!-- WEEKLY CHART -->
+    <div class="week-section">
+      <div class="week-title">🗓 this week</div>
+      <div class="day-grid" id="day-grid"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="lb-section">
+      <div class="lb-header">
+        <div class="lb-title">🏆 leaderboard</div>
+        <div class="reset-badge" id="reset-label">resets monday</div>
+      </div>
+      <div id="lb-list"><div class="lb-empty">No one has studied yet this week. Be the first!</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const INVITE_CODE = "studyquest2025";
+const STORAGE_KEY = "sq_data_v2";
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: {}, weekStart: null }; }
+  catch { return { users: {}, weekStart: null }; }
+}
+function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+function getWeekStart() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(now); mon.setDate(diff); mon.setHours(0,0,0,0);
+  return mon.toISOString().split("T")[0];
+}
+
+function checkWeeklyReset(data) {
+  const ws = getWeekStart();
+  if (data.weekStart !== ws) {
+    data.weekStart = ws;
+    for (const u in data.users) {
+      data.users[u].weeklyHours = 0;
+      data.users[u].dailyHours = {};
+    }
+    saveData(data);
+  }
+  return data;
+}
+
+let currentUser = null;
+let timerInterval = null;
+let sessionStart = null;
+let sessionPaused = false;
+let pausedElapsed = 0;
+
+function switchTab(t) {
+  document.querySelectorAll(".auth-tab").forEach((el,i)=>el.classList.toggle("active", (t==="login"&&i===0)||(t==="signup"&&i===1)));
+  document.getElementById("tab-login").style.display = t==="login" ? "" : "none";
+  document.getElementById("tab-signup").style.display = t==="signup" ? "" : "none";
+  clearAuthError();
+}
+function showAuthError(msg) {
+  const el = document.getElementById("auth-error");
+  el.textContent = msg; el.style.display = "";
+}
+function clearAuthError() { document.getElementById("auth-error").style.display = "none"; }
+
+function hashPass(p) {
+  let h = 0;
+  for (let i=0; i<p.length; i++) { h = ((h<<5)-h)+p.charCodeAt(i); h|=0; }
+  return "h"+Math.abs(h).toString(36);
+}
+
+function doLogin() {
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value;
+  if (!u||!p) return showAuthError("Please fill in all fields.");
+  let data = loadData(); data = checkWeeklyReset(data);
+  const user = data.users[u.toLowerCase()];
+  if (!user) return showAuthError("Username not found.");
+  if (user.passHash !== hashPass(p)) return showAuthError("Wrong password.");
+  currentUser = u.toLowerCase();
+  openApp();
+}
+
+function doSignup() {
+  const invite = document.getElementById("signup-invite").value.trim();
+  const u = document.getElementById("signup-user").value.trim();
+  const p = document.getElementById("signup-pass").value;
+  const real = document.getElementById("signup-realname").value.trim();
+  if (invite.toLowerCase() !== INVITE_CODE) return showAuthError("Wrong invite code — ask your friend!");
+  if (!u) return showAuthError("Please choose a username.");
+  if (u.length < 3) return showAuthError("Username must be at least 3 characters.");
+  if (!/^[a-zA-Z0-9_]+$/.test(u)) return showAuthError("Username: letters, numbers, underscores only.");
+  if (p.length < 6) return showAuthError("Password must be at least 6 characters.");
+  let data = loadData(); data = checkWeeklyReset(data);
+  if (data.users[u.toLowerCase()]) return showAuthError("That username is taken.");
+  data.users[u.toLowerCase()] = {
+    username: u, passHash: hashPass(p), realName: real,
+    weeklyHours: 0, dailyHours: {}, joinedAt: Date.now()
+  };
+  saveData(data);
+  currentUser = u.toLowerCase();
+  openApp();
+}
+
+function doLogout() {
+  if (timerInterval) stopTimer();
+  currentUser = null;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("auth-screen").style.display = "flex";
+}
+
+function openApp() {
+  clearAuthError();
+  document.getElementById("auth-screen").style.display = "none";
+  const app = document.getElementById("app");
+  app.style.display = "flex";
+  app.style.flexDirection = "column";
+  const data = loadData();
+  const user = data.users[currentUser];
+  const initials = user.username.slice(0,2).toUpperCase();
+  document.getElementById("topbar-av").textContent = initials;
+  document.getElementById("topbar-name").textContent = user.username;
+  updateUI();
+}
+
+function updateUI() {
+  let data = loadData(); data = checkWeeklyReset(data);
+  const user = data.users[currentUser];
+  const today = new Date().toISOString().split("T")[0];
+  const todayH = user.dailyHours[today] || 0;
+  const weekH = user.weeklyHours || 0;
+  document.getElementById("stat-today").textContent = formatH(todayH);
+  document.getElementById("stat-week").textContent = formatH(weekH);
+
+  const sorted = Object.values(data.users).sort((a,b)=>b.weeklyHours-a.weeklyHours);
+  const rank = sorted.findIndex(u=>u.username.toLowerCase()===currentUser)+1;
+  document.getElementById("stat-rank").textContent = rank > 0 ? "#"+rank : "#1";
+
+  updateCompanion(rank, weekH);
+  renderLeaderboard(data, sorted);
+  renderDayGrid(data, user);
+  updateResetLabel();
+}
+
+function formatH(h) {
+  const hours = Math.floor(h);
+  const mins = Math.round((h - hours) * 60);
+  return hours+"h "+mins+"m";
+}
+
+function updateCompanion(rank, weekH) {
+  const emojis = ["🦊","🐱","🐰","🌙","⭐","🍵","📖","🌸"];
+  const data = loadData();
+  const user = data.users[currentUser];
+  const idx = Math.abs(user.username.split("").reduce((a,c)=>a+c.charCodeAt(0),0)) % emojis.length;
+  document.getElementById("companion-emoji").textContent = emojis[idx];
+  const msgs = [
+    weekH === 0 ? "Hey! Start your first session and claim your spot on the leaderboard! 🌟" :
+    rank === 1 ? `You're #1 this week with ${formatH(weekH)}! Keep the crown, champion! 👑` :
+    rank === 2 ? `So close to first! Just keep going — you can take the top spot! 🔥` :
+    rank <= 3 ? `Top 3! You're crushing it this week. ${formatH(weekH)} logged so far! ✨` :
+    `You have ${formatH(weekH)} this week. Every minute counts — let's climb that board! 💪`
+  ];
+  document.getElementById("companion-msg").textContent = msgs[0];
+}
+
+function renderLeaderboard(data, sorted) {
+  const lb = document.getElementById("lb-list");
+  if (sorted.length === 0 || sorted.every(u=>u.weeklyHours===0)) {
+    lb.innerHTML = '<div class="lb-empty">No sessions logged yet this week. Go first!</div>'; return;
+  }
+  const max = sorted[0].weeklyHours || 1;
+  const rankSyms = ["🥇","🥈","🥉"];
+  lb.innerHTML = sorted.map((u, i) => {
+    const isMe = u.username.toLowerCase() === currentUser;
+    const pct = Math.round((u.weeklyHours/max)*100);
+    const rankClass = i===0?"rank-gold":i===1?"rank-silver":i===2?"rank-bronze":"";
+    const rankStr = i < 3 ? rankSyms[i] : (i+1)+"";
+    const initials = u.username.slice(0,2).toUpperCase();
+    return `<div class="lb-row" style="${isMe?'background:var(--purple-light);border-radius:10px;padding:10px;':''}">
+      <div class="lb-rank ${rankClass}">${rankStr}</div>
+      <div class="lb-av">${initials}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escHtml(u.username)}${isMe?'<span class="you-tag">you</span>':''}</div>
+      </div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
+      <div class="lb-hrs">${formatH(u.weeklyHours)}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderDayGrid(data, user) {
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const ws = new Date(getWeekStart());
+  const max = Math.max(...days.map((_,i)=>{
+    const d = new Date(ws); d.setDate(ws.getDate()+i);
+    return user.dailyHours[d.toISOString().split("T")[0]]||0;
+  }), 0.5);
+  const grid = document.getElementById("day-grid");
+  grid.innerHTML = days.map((day, i) => {
+    const d = new Date(ws); d.setDate(ws.getDate()+i);
+    const key = d.toISOString().split("T")[0];
+    const h = user.dailyHours[key]||0;
+    const pct = Math.min(100, Math.round((h/max)*100));
+    const isToday = key === new Date().toISOString().split("T")[0];
+    return `<div class="day-cell">
+      <div class="day-name" style="${isToday?'color:var(--purple);font-weight:700;':''}">${day}</div>
+      <div class="day-bar-wrap">
+        <div class="day-bar" style="height:${pct}%;${isToday?'background:var(--purple-dark);':''}"></div>
+      </div>
+      <div class="day-hrs">${h>0?formatH(h):''}</div>
+    </div>`;
+  }).join("");
+}
+
+function updateResetLabel() {
+  const ws = new Date(getWeekStart());
+  const nextReset = new Date(ws); nextReset.setDate(ws.getDate()+7);
+  const diff = nextReset - new Date();
+  const days = Math.floor(diff/864e5);
+  const hours = Math.floor((diff%864e5)/36e5);
+  document.getElementById("reset-label").textContent = days > 0 ? `resets in ${days}d ${hours}h` : `resets in ${hours}h`;
+}
+
+function startTimer() {
+  sessionStart = Date.now() - pausedElapsed;
+  sessionPaused = false;
+  pausedElapsed = 0;
+  document.getElementById("btn-start").style.display = "none";
+  document.getElementById("btn-pause").style.display = "";
+  document.getElementById("btn-stop").style.display = "";
+  document.getElementById("timer-status").textContent = "studying...";
+  timerInterval = setInterval(tickTimer, 1000);
+  tickTimer();
+}
+
+function pauseTimer() {
+  if (!timerInterval) return;
+  clearInterval(timerInterval); timerInterval = null;
+  pausedElapsed = Date.now() - sessionStart;
+  sessionPaused = true;
+  document.getElementById("timer-status").textContent = "paused";
+  document.getElementById("btn-pause").textContent = "▶ Resume";
+  document.getElementById("btn-pause").onclick = resumeTimer;
+}
+
+function resumeTimer() {
+  sessionStart = Date.now() - pausedElapsed;
+  document.getElementById("timer-status").textContent = "studying...";
+  document.getElementById("btn-pause").textContent = "⏸ Pause";
+  document.getElementById("btn-pause").onclick = pauseTimer;
+  timerInterval = setInterval(tickTimer, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval); timerInterval = null;
+  const elapsed = sessionPaused ? pausedElapsed : (Date.now() - sessionStart);
+  const hoursLogged = elapsed / 36e5;
+  if (hoursLogged < 1/60) { showToast("Session too short to save!"); resetTimerUI(); return; }
+
+  let data = loadData(); data = checkWeeklyReset(data);
+  const user = data.users[currentUser];
+  user.weeklyHours = (user.weeklyHours||0) + hoursLogged;
+  const today = new Date().toISOString().split("T")[0];
+  user.dailyHours[today] = (user.dailyHours[today]||0) + hoursLogged;
+  saveData(data);
+  showToast(`✓ +${formatH(hoursLogged)} saved!`);
+  resetTimerUI();
+  updateUI();
+}
+
+function resetTimerUI() {
+  sessionStart = null; pausedElapsed = 0; sessionPaused = false;
+  document.getElementById("timer-display").textContent = "00:00:00";
+  document.getElementById("timer-status").textContent = "ready";
+  document.getElementById("ring-fg").style.strokeDashoffset = "408";
+  document.getElementById("btn-start").style.display = "";
+  document.getElementById("btn-pause").style.display = "none";
+  document.getElementById("btn-stop").style.display = "none";
+  document.getElementById("btn-pause").textContent = "⏸ Pause";
+  document.getElementById("btn-pause").onclick = pauseTimer;
+}
+
+function tickTimer() {
+  const elapsed = Date.now() - sessionStart;
+  const s = Math.floor(elapsed/1000);
+  const h = Math.floor(s/3600);
+  const m = Math.floor((s%3600)/60);
+  const sec = s%60;
+  document.getElementById("timer-display").textContent =
+    String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+  const maxSec = 7200;
+  const progress = Math.min(s/maxSec,1);
+  document.getElementById("ring-fg").style.strokeDashoffset = String(408-(408*progress));
+}
+
+function escHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2800);
+}
+
+setInterval(()=>{ if(currentUser) updateUI(); }, 30000);
+</script>
+</body>
+</html>
